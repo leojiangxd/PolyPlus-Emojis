@@ -1,0 +1,25 @@
+{
+  "package": "org.polyfrost.polyplusemojis.mixin",
+  "required": true,
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "conformVisibility": true,
+    "requireAnnotations": true
+  },
+  "minVersion": "0.8",
+  "client": [
+    //? if < 1.21.11
+    //"MixinChatComponent",
+    //? if >= 1.21.11
+    "MixinGuiMessage",
+    //? if = 1.8.9
+    //"MixinEmojiTextRenderer",
+    //? if = 1.8.9
+    //"compat.argentum.MixinTextBatcher",
+    "MixinChatScreen",
+    "MixinClientPacketListener"
+  ]
+}

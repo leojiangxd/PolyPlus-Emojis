@@ -1,10 +1,10 @@
-// Emoji asset generator for PolyPlus chat emoji.
+// Emoji asset generator for PolyPlus Emojis.
 //
-// Produces (into src/main/resources/assets/polyplus):
+// Produces (into src/main/resources/assets/polyplus_emojis):
 //   font/emoji.json                - MC bitmap font provider (PUA codepoints -> atlas)
 //   textures/emoji/emoji_0.png     - the packed atlas
 //   emoji/shortcodes.json          - { alias -> PUA glyph string } consumed by EmojiRegistry
-//   ../minecraft/font/default.json - 1.8.9 only: badge.json plus the atlas on BMP PUA codepoints
+//   ../minecraft/font/default.json - 1.8.9 only: the atlas on BMP PUA codepoints
 //
 // Run once and commit the outputs; not part of the Gradle build.
 //   node generate.mjs
@@ -26,10 +26,10 @@ const EMOJIBASE_SHORTCODES = ['joypixels', 'github'].map((preset) =>
   )),
 );
 
-const OUT_ASSETS = path.resolve(HERE, '..', '..', 'src', 'main', 'resources', 'assets', 'polyplus');
+const OUT_ASSETS = path.resolve(HERE, '..', '..', 'src', 'main', 'resources', 'assets', 'polyplus_emojis');
 const OUT_FONT = path.join(OUT_ASSETS, 'font', 'emoji.json');
 // MC prepends "textures/" to a bitmap provider's `file`, so the atlas must live
-// under assets/polyplus/textures/. shortcodes.json is our own data file (loaded
+// under assets/polyplus_emojis/textures/. shortcodes.json is our own data file (loaded
 // from the classpath by EmojiRegistry), so it can live anywhere.
 const OUT_ATLAS = path.join(OUT_ASSETS, 'textures', 'emoji', 'emoji_0.png');
 const OUT_EMOJI_DIR = path.join(OUT_ASSETS, 'emoji');
@@ -37,8 +37,7 @@ const OUT_SHORTCODES = path.join(OUT_EMOJI_DIR, 'shortcodes.json');
 const OUT_SHORTCODES_EXTRA = path.join(OUT_EMOJI_DIR, 'shortcodes_extra.json');
 const OUT_UNICODE = path.join(OUT_EMOJI_DIR, 'unicode.json');
 const OUT_LEGACY_FONT = path.resolve(OUT_ASSETS, '..', 'minecraft', 'font', 'default.json');
-const BADGE_FONT = path.join(OUT_ASSETS, 'font', 'badge.json');
-const FONT_FILE_REF = 'polyplus:emoji/emoji_0.png'; // resolves to textures/emoji/emoji_0.png
+const FONT_FILE_REF = 'polyplus_emojis:emoji/emoji_0.png'; // resolves to textures/emoji/emoji_0.png
 
 // --- atlas / font tuning ---------------------------------------------------
 const CELL = 48;        // source cell size in the atlas (px)
@@ -204,7 +203,6 @@ console.log(`wrote ${path.relative(process.cwd(), OUT_FONT)}`);
 
 const legacyFontJson = {
   providers: [
-    ...JSON.parse(fs.readFileSync(BADGE_FONT, 'utf8')).providers,
     { ...fontJson.providers[0], chars: legacyCharsGrid },
   ],
 };
