@@ -1,1 +1,2 @@
 *.mjs text diff
+tools/upstream-sync/** text eol=lf

@@ -1,0 +1,22 @@
+# upstream path (Polyfrost/PolyPlus)	local path
+src/main/kotlin/org/polyfrost/polyplus/client/emoji/EmojiRegistry.kt	src/main/kotlin/org/polyfrost/polyplusemojis/emoji/EmojiRegistry.kt
+src/main/kotlin/org/polyfrost/polyplus/client/emoji/EmojiFont.kt	src/main/kotlin/org/polyfrost/polyplusemojis/emoji/EmojiFont.kt
+src/main/kotlin/org/polyfrost/polyplus/client/emoji/EmojiRecents.kt	src/main/kotlin/org/polyfrost/polyplusemojis/emoji/EmojiRecents.kt
+src/main/kotlin/org/polyfrost/polyplus/client/emoji/EmojiChatPicker.kt	src/main/kotlin/org/polyfrost/polyplusemojis/emoji/EmojiChatPicker.kt
+src/main/kotlin/org/polyfrost/polyplus/compat/ChattingButtonRow.kt	src/main/kotlin/org/polyfrost/polyplusemojis/compat/ChattingButtonRow.kt
+src/main/java/org/polyfrost/polyplus/mixin/client/MixinChatScreen.java	src/main/java/org/polyfrost/polyplusemojis/mixin/MixinChatScreen.java
+src/main/java/org/polyfrost/polyplus/mixin/client/MixinChatComponent.java	src/main/java/org/polyfrost/polyplusemojis/mixin/MixinChatComponent.java
+src/main/java/org/polyfrost/polyplus/mixin/client/MixinGuiMessage.java	src/main/java/org/polyfrost/polyplusemojis/mixin/MixinGuiMessage.java
+src/main/java/org/polyfrost/polyplus/mixin/client/MixinClientPacketListener.java	src/main/java/org/polyfrost/polyplusemojis/mixin/MixinClientPacketListener.java
+src/main/java/org/polyfrost/polyplus/mixin/client/MixinEmojiTextRenderer.java	src/main/java/org/polyfrost/polyplusemojis/mixin/MixinEmojiTextRenderer.java
+src/main/java/org/polyfrost/polyplus/mixin/compat/argentum/MixinTextBatcher.java	src/main/java/org/polyfrost/polyplusemojis/mixin/compat/argentum/MixinTextBatcher.java
+src/test/kotlin/org/polyfrost/polyplus/test/EmojiCatalogTest.kt	src/test/kotlin/org/polyfrost/polyplusemojis/EmojiCatalogTest.kt
+src/main/resources/assets/polyplus/emoji/shortcodes.json	src/main/resources/assets/polyplus_emojis/emoji/shortcodes.json
+src/main/resources/assets/polyplus/emoji/shortcodes_extra.json	src/main/resources/assets/polyplus_emojis/emoji/shortcodes_extra.json
+src/main/resources/assets/polyplus/emoji/unicode.json	src/main/resources/assets/polyplus_emojis/emoji/unicode.json
+src/main/resources/assets/polyplus/font/emoji.json	src/main/resources/assets/polyplus_emojis/font/emoji.json
+src/main/resources/assets/polyplus/textures/emoji/emoji_0.png	src/main/resources/assets/polyplus_emojis/textures/emoji/emoji_0.png
+src/main/resources/assets/minecraft/font/default.json	src/main/resources/assets/minecraft/font/default.json
+tools/emoji-gen/generate.mjs	tools/emoji-gen/generate.mjs
+tools/emoji-gen/package.json	tools/emoji-gen/package.json
+tools/emoji-gen/.gitignore	tools/emoji-gen/.gitignore
