@@ -158,7 +158,9 @@ public abstract class MixinChatScreen {
     }
 
     @Inject(
-        //? if >= 26.1 {
+        //? if >= 26.4 {
+        /*method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
+        *///?} elif >= 26.1 {
         method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V",
         //?} else {
         /*method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V",
@@ -171,7 +173,9 @@ public abstract class MixinChatScreen {
         //?} else {
         /*GuiGraphics graphics,
         *///?}
-        int mouseX, int mouseY, float delta, CallbackInfo ci
+        //? if < 26.4
+        int mouseX, int mouseY, float delta,
+        CallbackInfo ci
     ) {
         // Vanilla draws chat lines in this same stratum, and text renders after all fills in a stratum,
         // so without this the chat text shows on top of the picker panel and suggestion list.
@@ -180,6 +184,9 @@ public abstract class MixinChatScreen {
         Font font = Minecraft.getInstance().font;
         if (input != null && EmojiRegistry.enabled()) {
             polyplusemojis$picker.layout(input.getX(), input.getY(), input.getWidth());
+            //? if >= 26.4 {
+            /*polyplusemojis$picker.render(graphics, font, graphics.mouseX(), graphics.mouseY());
+            *///?} else
             polyplusemojis$picker.render(graphics, font, mouseX, mouseY);
         }
         polyplusemojis$refresh();

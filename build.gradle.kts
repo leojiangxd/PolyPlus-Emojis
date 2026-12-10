@@ -45,10 +45,7 @@ val ploceus = if (isOrnithe) {
     null
 }
 
-run {
-    val (version, loader) = stonecutter.current.project.split("-", limit = 2)
-    stonecutter.properties.tags(version, loader)
-}
+stonecutter.properties.tags(mcVersion, loader)
 
 fun optionalProperty(vararg names: String): String? =
     names.firstNotNullOfOrNull { name -> findProperty(name)?.toString()?.takeIf { it.isNotBlank() } }
