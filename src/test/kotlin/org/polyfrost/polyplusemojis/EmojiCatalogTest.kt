@@ -1,10 +1,13 @@
 package org.polyfrost.polyplusemojis
 
+import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.polyfrost.polyplusemojis.emoji.EmojiRegistry
+import java.util.regex.Pattern
+import kotlin.random.Random
 
 class EmojiCatalogTest {
 
@@ -47,6 +50,30 @@ class EmojiCatalogTest {
     }
 
     @Test
+    fun `segments split shortcodes and unicode out of the surrounding text`() {
+        val smile = EmojiRegistry.resolve("smile")
+        assertNotNull(smile)
+        val segments = EmojiRegistry.segments("hi :smile: there 😀")
+        assertEquals(
+            listOf("hi ", "<emoji>", " there ", "<emoji>"),
+            segments.map {
+                when (it) {
+                    is EmojiRegistry.Segment.Text -> it.text
+                    is EmojiRegistry.Segment.Emoji -> "<emoji>"
+                }
+            },
+        )
+        assertEquals(smile, (segments[1] as EmojiRegistry.Segment.Emoji).glyph)
+    }
+
+    @Test
+    fun `segments leave plain text alone`() {
+        val segments = EmojiRegistry.segments("no emoji here")
+        assertEquals(1, segments.size)
+        assertEquals("no emoji here", (segments.single() as EmojiRegistry.Segment.Text).text)
+    }
+
+    @Test
     fun `catalog follows the unicode category order`() {
         val first = EmojiRegistry.catalog.take(3).map { it.alias }
         assertEquals(listOf("grinning", "smiley", "smile"), first)
@@ -68,5 +95,63 @@ class EmojiCatalogTest {
         val entry = EmojiRegistry.search("rofl").first()
         assertEquals(rofl, entry.glyph)
         assertEquals("rolling_on_the_floor_laughing", entry.alias)
+    }
+
+    @Test
+    fun `segments match the reference alternation regex`() {
+        val unicode = Json.decodeFromString<Map<String, String>>(
+            EmojiRegistry::class.java.getResourceAsStream("/assets/polyplus_emojis/emoji/unicode.json")!!.bufferedReader().use { it.readText() },
+        )
+        val alts = StringBuilder(":[a-z0-9_+\\-]+:")
+        for (seq in unicode.keys) alts.append('|').append(Pattern.quote(seq))
+        val pattern = Pattern.compile(alts.toString())
+
+        fun reference(text: String): List<String> {
+            if (text.isEmpty()) return listOf("T")
+            val matcher = pattern.matcher(text)
+            val out = ArrayList<String>()
+            var last = 0
+            while (matcher.find()) {
+                val token = matcher.group()
+                val glyph = if (token.length >= 2 && token[0] == ':' && token[token.length - 1] == ':') {
+                    EmojiRegistry.resolve(token.substring(1, token.length - 1))
+                } else {
+                    unicode[token]
+                } ?: continue
+                if (matcher.start() > last) out.add("T" + text.substring(last, matcher.start()))
+                out.add("E$glyph")
+                last = matcher.end()
+            }
+            if (out.isEmpty()) return listOf("T$text")
+            if (last < text.length) out.add("T" + text.substring(last))
+            return out
+        }
+
+        fun actual(text: String): List<String> = EmojiRegistry.segments(text).map {
+            when (it) {
+                is EmojiRegistry.Segment.Text -> "T" + it.text
+                is EmojiRegistry.Segment.Emoji -> "E" + it.glyph
+            }
+        }
+
+        val keys = unicode.keys.toList()
+        val keyChars = keys.flatMap { it.toList() }.distinct()
+        val pieces = listOf(":", "::", ":smile:", ":Smile:", ":not_an_emoji:", ":+1:", ":-1:", "a", " ", "_", "\uFE0F", "\u200D", "\uD83D", "\uDE00")
+        val random = Random(1203)
+        val fixed = listOf("", ":", "::", ":smile", "smile:", ":smile::smile:", ":smile:smile:", "😀😀", "\uD83D", "\uDE00\uD83D") + keys
+        for (text in fixed) assertEquals(reference(text), actual(text)) { "mismatch for ${text.codePoints().toArray().joinToString { Integer.toHexString(it) }}" }
+        repeat(20_000) {
+            val sb = StringBuilder()
+            repeat(random.nextInt(1, 12)) {
+                when (random.nextInt(4)) {
+                    0 -> sb.append(keys[random.nextInt(keys.size)])
+                    1 -> sb.append(keyChars[random.nextInt(keyChars.size)])
+                    2 -> sb.append(pieces[random.nextInt(pieces.size)])
+                    else -> sb.append(keys[random.nextInt(keys.size)].let { it.substring(0, random.nextInt(it.length + 1)) })
+                }
+            }
+            val text = sb.toString()
+            assertEquals(reference(text), actual(text)) { "mismatch for ${text.codePoints().toArray().joinToString { Integer.toHexString(it) }}" }
+        }
     }
 }
